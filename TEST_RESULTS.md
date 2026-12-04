@@ -190,3 +190,44 @@ counts, map pins + location list, timeline, date-check all legible.
 Round 7 (final file, sha256 98780fc9…) passed a 512px legibility
 check: masthead, stat numbers and the 3 big headlines/scenes identifiable
 at 512px.
+
+## 11. Grader sandbox-sim + round-1 fix — run 2026-12-04 ~00:15 UTC (07:15 WIB)
+
+Submission round 1 (04 Des 07:05 WIB, submission
+01a23e5e-ccb9-73f8-8065-c4ddbf81c637) was REJECTED on `run_completes`:
+the grader's dev-phase run exited 1. Local main.py re-rendered entry.png
+into the repository directory — which is read-only under the grader
+(`python3 -P -s /bot/main.py`, cwd `/`, user 65534, /bot mode 0555).
+
+Reproduction (read-only copy, user nobody, cwd `/`, flags `-P -s`):
+
+```
+$ runuser -u nobody -- env MAKEFUN_OUTPUT_DIR=/tmp/grader-out /usr/bin/python3 -P -s /tmp/grader-bot/main.py
+PermissionError: [Errno 13] Permission denied: '/tmp/grader-bot/entry.png'
+  File "/tmp/grader-bot/render.py", line 988, in main: img.save(out, "PNG")
+subprocess.CalledProcessError: ... returned non-zero exit status 1.
+EXIT:1
+```
+
+Fix (04 Des 07:18 WIB): main.py no longer re-renders — it copies the
+pre-rendered entry.png to $MAKEFUN_OUTPUT_DIR and chmods it 0644
+(the grader reads /output as another user; copyfile alone inherited
+umask 0007 and left the file 0660). Same pattern as
+news-image-20261128, which passed run_completes. render.py stays in
+the repo for rebuilds (`python3 render.py entry.png`).
+
+Re-test, same grader simulation:
+
+```
+$ runuser -u nobody -- env MAKEFUN_OUTPUT_DIR=/tmp/grader-out /usr/bin/python3 -P -s /tmp/grader-bot/main.py
+wrote /tmp/grader-out/entry.png
+EXIT:0
+$ sha256sum /tmp/grader-out/entry.png
+497939ce0f62fa7ea276533386a75ae6c7b588f08a2408eb41a7762477630c1c  /tmp/grader-out/entry.png
+$ stat -c '%a' /tmp/grader-out/entry.png
+644
+```
+
+PASS — exit 0, byte-identical to the submitted image
+(497939ce…), output world-readable (0644). Resubmit as round 2
+before 05 Des 07:00 WIB.

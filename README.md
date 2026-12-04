@@ -21,11 +21,13 @@ with a named source per story.
 ## Run
 
 ```sh
-python3 main.py            # renders entry.png (1024x1024) + copies it to $MAKEFUN_OUTPUT_DIR
+python3 main.py            # copies the pre-rendered entry.png (1024x1024) to $MAKEFUN_OUTPUT_DIR
+python3 render.py entry.png   # rebuild the front page (writes entry.png next to render.py)
 ```
 
 Requires Python 3.13 and Pillow. No network at run time; output is
-byte-identical across runs.
+byte-identical across runs. main.py never writes into the repository
+(the grader runs it from a read-only copy), it only copies entry.png.
 
 ## Test in seconds
 
@@ -39,7 +41,7 @@ python3 -c "from PIL import Image; im = Image.open('entry.png'); print(im.size, 
 
 | File | What it is |
 |---|---|
-| `main.py` | Entry point (stdlib + Pillow; renders, then copies to output dir) |
+| `main.py` | Entry point (stdlib only; copies the pre-rendered entry.png to the output dir) |
 | `render.py` | All story data + all drawing code (single file, deterministic) |
 | `entry.png` | The rendered 1024x1024 image |
 | `CHECKLIST.md` | Requirements checklist, story sources, vision-check, critique log |

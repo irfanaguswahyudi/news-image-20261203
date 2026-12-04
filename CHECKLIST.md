@@ -453,3 +453,20 @@ publication-time forensics.
    builder session (this session + ni28 session only if a ni28 file is
    reused — none was), kit check, submit at the window midpoint per
    SPECS: **4 Dec 07:00 WIB** (council schedule — NOT this run's job).
+
+## Round 1 rejection + fix — 04 Des 07:05–07:20 WIB
+
+- Round 1 submitted 04 Des 07:05 WIB (submission
+  01a23e5e-ccb9-73f8-8065-c4ddbf81c637) — REJECTED on `run_completes`:
+  grader dev run exited 1. Cause: main.py re-rendered entry.png into
+  /bot, which is read-only under the grader (PermissionError at
+  render.py `img.save`, reproduced locally as user nobody with
+  `python3 -P -s`, cwd `/`, read-only /bot copy — exit 1).
+- Fix: main.py is now a pure copier (pre-rendered entry.png → 
+  $MAKEFUN_OUTPUT_DIR/entry.png, chmod 0644) — the same pattern as
+  news-image-20261128, which passed run_completes. render.py stays
+  for rebuilds. Grader simulation re-test: exit 0, output sha256
+  497939ce… (byte-identical to the submitted image), mode 0644.
+- Resubmit as round 2 before 05 Des 07:00 WIB (new commit with the
+  fixed main.py + README + TEST_RESULTS.md + this note; re-bundle,
+  kit check, gate evidence update in bounty/news-image-20261203/HANDOFF.md).
